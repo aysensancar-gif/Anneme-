@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Annemi neden seviyorum?</title>
+<meta name="claude:search" content="Her tıklamada anneyi sevmek için yeni bir sebep gösteren küçük bir Türkçe sayfa. Renkli yapışkan notlar ekranda birikir ve hiçbir sebep tekrar etmez. Anneler Günü sürprizi veya sevgi notu gibi.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap">
+<style>
+:root{
+  --bg:#F1E4FF; --ink:#2A1633; --muted:#6B4C7A; --btn:#2A1633; --btn-ink:#FFF3E0;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#1F1226; --ink:#2A1633; --muted:#C9A9DA; --btn:#FFD25E; --btn-ink:#2A1633;}
+}
+:root[data-theme="dark"]{--bg:#1F1226; --ink:#2A1633; --muted:#C9A9DA; --btn:#FFD25E; --btn-ink:#2A1633;}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
+header{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);padding:18px 22px;display:flex;justify-content:space-between;align-items:baseline;z-index:5;pointer-events:none}
+header b{font-weight:800;font-size:1.05rem}
+#count{font-weight:500;font-size:.95rem}
+#stage{position:fixed;inset:0}
+.note{
+  position:absolute;left:50%;top:50%;width:min(86vw,540px);padding:34px 30px 38px;border-radius:6px;
+  color:var(--ink);font-weight:800;font-size:clamp(1.45rem,5.2vw,2.15rem);line-height:1.2;letter-spacing:-.01em;
+  box-shadow:0 14px 30px rgba(20,5,30,.28);
+  transition:transform .7s cubic-bezier(.2,.9,.25,1),opacity .7s;
+  will-change:transform;
+}
+.note.now{z-index:3}
+.note.old{z-index:1;opacity:.6}
+.note.old.fade{opacity:0}
+.note small{display:block;margin-top:14px;font-weight:500;font-size:.8rem;opacity:.65}
+.intro{font-size:clamp(1.7rem,6.5vw,2.6rem)}
+footer{position:fixed;left:0;right:0;bottom:0;padding:18px 22px calc(26px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;z-index:6}
+button{font:inherit;font-weight:800;font-size:1.1rem;padding:16px 30px;border:0;border-radius:999px;background:var(--btn);color:var(--btn-ink);cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:3px solid #FF8FB1;outline-offset:3px}
+.brand{display:flex;align-items:center;gap:9px}
+.logo{width:32px;height:32px;transform-origin:50% 60%}
+.logo .out{fill:#FF8FB1}
+.logo .in{fill:#FFD25E}
+.logo.beat{animation:beat .55s}
+@keyframes beat{30%{transform:scale(1.28)}60%{transform:scale(.94)}}
+.bar{position:fixed;left:22px;right:22px;top:calc(env(safe-area-inset-top,0px) + 52px);height:8px;border-radius:8px;background:rgba(255,143,177,.25);z-index:5;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#FF8FB1;border-radius:8px;transition:width .5s cubic-bezier(.2,.9,.25,1)}
+.note .emo{display:block;font-size:2.3rem;margin-bottom:10px}
+.p{position:fixed;z-index:9;pointer-events:none;font-size:1.5rem}
+.fh{position:fixed;bottom:-70px;z-index:7;font-size:2.5rem;cursor:pointer;padding:10px;user-select:none}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;z-index:8;background:#FFF3E0;color:#2A1633;font-weight:800;padding:12px 20px;border-radius:14px;max-width:88vw;text-align:center;transition:.4s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){.note{transition:none}}
+</style>
+</head>
+<body>
+<header><span class="brand"><svg id="logo" class="logo" viewBox="0 0 32 32" role="img" aria-label="Kalp logosu"><path class="out" d="M16 29C16 29 3 20.5 3 11.5C3 7.4 6.1 4.5 9.8 4.5C12.5 4.5 14.8 6 16 8.2C17.2 6 19.5 4.5 22.2 4.5C25.9 4.5 29 7.4 29 11.5C29 20.5 16 29 16 29Z"/><path class="in" transform="translate(9.92 8.15) scale(.38)" d="M16 29C16 29 3 20.5 3 11.5C3 7.4 6.1 4.5 9.8 4.5C12.5 4.5 14.8 6 16 8.2C17.2 6 19.5 4.5 22.2 4.5C25.9 4.5 29 7.4 29 11.5C29 20.5 16 29 16 29Z"/></svg><b>Anneme</b></span><span id="count"></span></header>
+<div class="bar"><i id="fill"></i></div>
+<main id="stage" aria-live="polite"></main>
+<div class="toast" id="toast"></div>
+<footer><button id="go" type="button">Bir sebep daha</button></footer>
+
+<script>
+const R=[
+"Yorgun olsan bile “yemek yedin mi?” diye sormayı hiç unuttuğun olmadığı için.",
+"Beni benden önce anladığın için.",
+"Hasta olduğumda alnıma koyduğun elin dünyanın en iyi ilacı olduğu için.",
+"Telefonda sadece “alo” dediğimde bile bir şeylerin ters gittiğini hissettiğin için.",
+"Evin kokusunu senin yemeklerin belirlediği için.",
+"Yanlış yaptığımda bile arkamda durduğun için.",
+"Çocukken korktuğum her şeyi küçülttüğün için.",
+"Bana sabrettiğin sayısız an için.",
+"Güldüğünde evin daha aydınlık olduğu için.",
+"Başarılarıma benden çok sevindiğin için.",
+"Gece geç kaldığımda ışığı yakıp beni beklediğin için.",
+"“Ben iyiyim” derken bile benim için endişelendiğin için.",
+"Cebime gizlice para, çantama gizlice meyve koyduğun için.",
+"Vazgeçmemeyi sana bakarak öğrendiğim için.",
+"Eski fotoğraflara bakıp bana hâlâ bebekmişim gibi baktığın için.",
+"Her derdime önce bir çay demlediğin için.",
+"Kendi yorgunluğunu saklayıp bana gülümsediğin için.",
+"Ben inanmasam bile “sen yaparsın” dediğin için.",
+"Hayatımdaki ilk arkadaşım sen olduğun için.",
+"Evden çıkarken arkamdan “dikkat et” diye seslendiğin için.",
+"En kötü günümde bile gidecek bir yerim olduğunu bildiğim için.",
+"Beni başarılarımla değil, ben olduğum için sevdiğin için.",
+"En sevdiğim yemeği, en sevdiğim rengi hâlâ hatırladığın için.",
+"Dualarının her zaman peşimden geldiğini bildiğim için.",
+"Sofrada herkesin tabağını doldurmadan oturmadığın için.",
+"Telefonu kapatmadan önce hep “bir şey daha” anlattığın için.",
+"Tanıdığım en güçlü insan olduğun için.",
+"Ağladığımda hiçbir şey söylemeden sarıldığın için.",
+"Mutfaktan gelen seslerin huzur olduğunu senden öğrendiğim için.",
+"Sofrada en güzel parçayı hep bana bıraktığın için.",
+"Hata yapınca “olsun” deyip sarıldığın için.",
+"Doğum günümü ben unutsam bile sen unutmadığın için.",
+"Beni dünyaya tanıştırırken dünyadan korumaya çalıştığın için.",
+"Sadece orada olduğun için.",
+"Her şeyi bilmesen de benim için her şeyi denediğin için.",
+"Gülüşün bulaşıcı olduğu için.",
+"Evde her şeyin yerini bilirsin; en çok da kalbimin.",
+"Sana “anne” diyebildiğim için."
+];
+const COLORS=["#F7A8BC","#FFD25E","#A8E6CF","#A9D6FF","#D3B8FF","#FFB88A"];
+const stage=document.getElementById("stage"), countEl=document.getElementById("count");
+let deck=[], last=-1, n=0, ci=0, cur=null, olds=[];
+
+function rnd(a,b){return a+Math.random()*(b-a)}
+function draw(){
+  if(!deck.length){
+    deck=R.map((_,i)=>i);
+    for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+    if(deck[deck.length-1]===last){deck.unshift(deck.pop())}
+  }
+  last=deck.pop(); return R[last];
+}
+function place(el,x,y,rot,s){
+  el.style.transform="translate(calc(-50% + "+x+"vw), calc(-50% + "+y+"vh)) rotate("+rot+"deg) scale("+s+")";
+}
+function shelve(el){
+  el.classList.remove("now"); el.classList.add("old");
+  const side=Math.random()<.5?-1:1;
+  place(el, side*rnd(22,44), rnd(-38,38), rnd(-20,20), .36);
+  olds.push(el);
+  if(olds.length>14){const o=olds.shift(); o.classList.add("fade"); setTimeout(()=>o.remove(),700)}
+}
+function show(text,intro){
+  if(cur) shelve(cur);
+  const el=document.createElement("div");
+  el.className="note now"+(intro?" intro":"");
+  el.style.background=COLORS[ci++%COLORS.length];
+  if(!intro){const s=document.createElement("span");s.className="emo";s.textContent=EM[Math.floor(Math.random()*EM.length)];el.appendChild(s)}
+  el.appendChild(document.createTextNode(text));
+  place(el,0,18,rnd(-3,3),.9); el.style.opacity="0";
+  stage.appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{place(el,0,0,rnd(-3,3),1);el.style.opacity="1"}));
+  cur=el;
+}
+const EM=["💛","🌸","🧸","☕","🍰","🌷","🤗","✨","🎈","🧡"];
+const PE=["💛","💕","✨","🌸","🎈","⭐"];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fill=document.getElementById("fill"), toastEl=document.getElementById("toast");
+let tt;
+function burst(x,y,k){
+  if(reduce)return;
+  for(let i=0;i<k;i++){
+    const p=document.createElement("span");p.className="p";p.textContent=PE[i%PE.length];
+    p.style.left=x+"px";p.style.top=y+"px";document.body.appendChild(p);
+    const a=rnd(0,6.28),d=rnd(60,170);
+    p.animate([{transform:"translate(-50%,-50%) scale(.4)",opacity:1},{transform:"translate(calc(-50% + "+Math.cos(a)*d+"px),calc(-50% + "+(Math.sin(a)*d-50)+"px)) scale("+rnd(.9,1.6)+") rotate("+rnd(-90,90)+"deg)",opacity:0}],{duration:rnd(700,1100),easing:"cubic-bezier(.1,.8,.3,1)"}).onfinish=()=>p.remove();
+  }
+}
+function toast(t){toastEl.textContent=t;toastEl.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("on"),2600)}
+const MS={5:"5 sebep! Daha yeni başlıyoruz 🎉",10:"10 oldu! Annen çok şanslı… yoksa sen mi? 😄",20:"20 sebep! Hâlâ bitmedi 💛",37:"Hepsini gördün! Ama sebepler yeniden başlıyor, çünkü bitmez 🌷"};
+function next(x,y,bonus){
+  n++; show((bonus?"Bonus: ":"")+draw());
+  countEl.textContent=n+" sebep";
+  const lg=document.getElementById("logo");lg.classList.remove("beat");void lg.getBoundingClientRect();lg.classList.add("beat");
+  fill.style.width=(((n-1)%R.length+1)/R.length*100)+"%";
+  burst(x==null?innerWidth/2:x,y==null?innerHeight/2:y,bonus?22:10);
+  if(MS[n]){toast(MS[n]);burst(innerWidth/2,innerHeight/2,30)}
+}
+function floater(){
+  if(document.hidden||reduce)return;
+  const h=document.createElement("div");h.className="fh";h.textContent="💛";
+  h.setAttribute("role","button");h.setAttribute("aria-label","Sürpriz kalp");
+  h.style.left=rnd(6,86)+"vw";document.body.appendChild(h);
+  h.animate([{transform:"translateY(0) rotate(-8deg)"},{transform:"translateY(-125vh) rotate(12deg)"}],{duration:rnd(7000,10000),easing:"linear"}).onfinish=()=>h.remove();
+  h.addEventListener("click",e=>{e.stopPropagation();const r=h.getBoundingClientRect();h.remove();next(r.left+r.width/2,r.top+r.height/2,true)});
+}
+setInterval(floater,4500);setTimeout(floater,1800);
+show("Annemi neden seviyorum? Dokun, söyleyeyim. Uçan kalpleri yakalarsan sürpriz var!",true);
+document.getElementById("go").addEventListener("click",e=>{e.stopPropagation();e.detail?next(e.clientX,e.clientY):next()});
+document.addEventListener("click",e=>{if(e.target.closest("button"))return;next(e.clientX,e.clientY)});
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("button"))return;
+  if(["Enter"," ","ArrowRight"].includes(e.key)){e.preventDefault();next()}
+});
+</script>
+</body>
+</html>
